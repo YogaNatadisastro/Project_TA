@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/classroomTeacherFragment">
+
+    <fragment
+        android:id="@+id/homeTeacherFragment"
+        android:name="com.example.cat_apps_ta.ui.guru.home.HomeTeacherFragment"
+        android:label="Classroom Teacher Fragment"/>
+
+    <fragment
+        android:id="@+id/classroomTeacherFragment"
+        android:name="com.example.cat_apps_ta.ui.guru.classroomTeacher.ClassroomTeacherFragment"
+        android:label="Classroom Teacher Fragment">
+
+        <action
+            android:id="@+id/action_classroomTeacherFragment_to_classroomTeacherDetailFragment"
+            app:destination="@id/classroomTeacherDetailFragment" />
+
+    </fragment>
+
+    <fragment
+        android:id="@+id/classroomTeacherDetailFragment"
+        android:name="com.example.cat_apps_ta.ui.guru.classroomDetail.ClassroomTeacherDetailFragment"
+        android:label="Classroom Teacher Detail Fragment">
+
+        <argument
+            android:name="id"
+            app:argType="integer" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/settingsTeacherFragment"
+        android:name="com.example.cat_apps_ta.ui.guru.settingTeacher.SettingsTeacherFragment"
+        android:label="Classroom Teacher Fragment"/>
+
+    <fragment
+        android:id="@+id/profileTeacherFragment"
+        android:name="com.example.cat_apps_ta.ui.guru.profileTeacher.ProfileTeacherFragment"
+        android:label="Classroom Teacher Fragment"/>
+
+    <fragment
+        android:id="@+id/uploadModuleFragment"
+        android:name="com.example.cat_apps_ta.ui.guru.uploadModule.UploadModuleFragment"
+        android:label="Upload Module" />
+
+
+</navigation>

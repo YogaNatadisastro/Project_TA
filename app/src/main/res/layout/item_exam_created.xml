@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_gravity="center"
+    android:layout_marginBottom="12dp"
+    android:backgroundTint="@color/white"
+    android:background="@drawable/border_available_course"
+    app:cardCornerRadius="12dp"
+    app:cardElevation="2dp">
+
+    <RelativeLayout
+        android:layout_width="200dp"
+        android:layout_height="175dp"
+        android:layout_gravity="center"
+        android:padding="12dp">
+
+        <ImageView
+            android:id="@+id/iconClassroom"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_margin="10dp"
+            android:contentDescription="@string/iconclassroom"
+            android:src="@drawable/classroom" />
+
+        <TextView
+            android:id="@+id/totalExam"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:layout_toEndOf="@id/iconClassroom"
+            android:fontFamily="@font/poppins_font"
+            android:text="@string/_7"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/totalExam"
+            android:layout_alignStart="@id/totalExam"
+            android:fontFamily="@font/poppins_font"
+            android:text="@string/exam_created"
+            android:textStyle="bold" />
+
+        <View
+            android:id="@+id/view"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_below="@id/text"
+            android:layout_marginHorizontal="15dp"
+            android:layout_marginTop="10dp"
+            android:background="@color/black" />
+
+        <Button
+            android:id="@+id/createExamBtn"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/view"
+            android:layout_marginHorizontal="15dp"
+            android:layout_marginTop="10dp"
+            android:backgroundTint="#D9D9D9"
+            android:fontFamily="@font/poppins_font"
+            android:text="Create Exam"
+            android:textColor="@color/black" />
+
+    </RelativeLayout>
+
+</com.google.android.material.card.MaterialCardView>
