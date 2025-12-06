@@ -1,6 +1,5 @@
 package com.example.cat_apps_ta.di.api.apiCAT
 
-import com.example.cat_apps_ta.helper.SessionManager
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit

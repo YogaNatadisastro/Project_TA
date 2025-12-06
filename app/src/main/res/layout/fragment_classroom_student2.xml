@@ -59,7 +59,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
                     android:layout_weight="@integer/material_motion_duration_long_1"
-                    android:paddingHorizontal="20dp"
+                    android:paddingHorizontal="5dp"
                     android:paddingVertical="10dp"
                     tools:listitem="@layout/classroom_item_list"/>
 

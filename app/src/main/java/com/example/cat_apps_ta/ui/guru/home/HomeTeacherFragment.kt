@@ -13,12 +13,17 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.cat_apps_ta.R
 import com.example.cat_apps_ta.adapter.TeacherClassroomAdapter
+import com.example.cat_apps_ta.di.repository.MainRepository
 import com.example.cat_apps_ta.ui.guru.classroomTeacher.ClassroomTeacherFragmentDirections
+import com.example.cat_apps_ta.ui.guru.classroomTeacher.ClassroomViewModelFactory
 import com.example.cat_apps_ta.ui.guru.viewModel.ClassroomViewModel
 
 class HomeTeacherFragment : Fragment() {
 
-    private val viewModel : ClassroomViewModel by viewModels()
+    private val viewModel : ClassroomViewModel by viewModels {
+        ClassroomViewModelFactory(MainRepository())
+    }
+
     private lateinit var recyclerView: RecyclerView
     private lateinit var adapter: TeacherClassroomAdapter
 

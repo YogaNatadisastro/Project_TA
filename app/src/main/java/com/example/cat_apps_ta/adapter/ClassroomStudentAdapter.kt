@@ -7,7 +7,7 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
-import com.example.cat_apps_ta.di.model.student.classroom.StudentClassroomsItem
+import com.example.cat_apps_ta.di.model.classroom.StudentClassroomsItem
 import com.example.cat_apps_ta.R
 
 class ClassroomStudentAdapter (
@@ -51,12 +51,6 @@ class ClassroomStudentAdapter (
             val description = item.classroom?.description ?: "-"
             titleSubject.text = className
             subjectDesc.text = description
-
-//            seeDetail.setOnClickListener {
-//                val context = itemView.context
-//                val intent = Intent(context, ClassroomStudentDetailPage::class.java)
-//                context.startActivity(intent)
-//            }
         }
     }
 }

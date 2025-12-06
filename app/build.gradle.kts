@@ -58,6 +58,10 @@ dependencies {
 
     // Material
     implementation (libs.material.v1110)
+    implementation(libs.material.v1130)
+
+    //Swipe
+    implementation(libs.androidx.swiperefreshlayout)
 
     // Retrofit
     implementation (libs.retrofit)
@@ -72,6 +76,9 @@ dependencies {
 
     //Classpath
     implementation(libs.androidx.navigation.safe.args.gradle.plugin)
+
+    //Security
+    implementation(libs.androidx.security.crypto)
 
     configurations.all {
         exclude(group = "xpp3", module = "xpp3")

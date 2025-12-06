@@ -1,31 +1,37 @@
 package com.example.cat_apps_ta.ui.guru.viewModel
 
+import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.cat_apps_ta.di.model.teacher.classroom.ClassroomResponse
-import com.example.cat_apps_ta.di.model.teacher.classroom.ClassroomsItem
-import com.example.cat_apps_ta.di.model.teacher.classroom.create.ClassroomRequest
-import com.example.cat_apps_ta.di.model.teacher.classroom.create.CreateClassroomResponse
-import com.example.cat_apps_ta.di.model.teacher.classroom.get.ClassroomDetailResponseTeacher
+import com.example.cat_apps_ta.di.model.classroom.teacher.ClassroomResponse
+import com.example.cat_apps_ta.di.model.classroom.teacher.ClassroomsItem
+import com.example.cat_apps_ta.di.model.classroom.teacher.create.ClassroomRequest
+import com.example.cat_apps_ta.di.model.classroom.teacher.create.CreateClassroomResponse
+import com.example.cat_apps_ta.di.model.classroom.teacher.get.ClassroomDetailResponseTeacher
 import com.example.cat_apps_ta.di.repository.MainRepository
 import kotlinx.coroutines.launch
 import retrofit2.Response
 
-class ClassroomViewModel : ViewModel() {
-
-    private val repo = MainRepository()
+class ClassroomViewModel(private val repo: MainRepository) : ViewModel() {
 
     val teacherClassroomResponse = MutableLiveData<ClassroomResponse>()
     val teacherClassrooms = MutableLiveData<List<ClassroomsItem>>()
-    val createClassroomResponse = MutableLiveData<CreateClassroomResponse>()
+
+    private val _createClassroomTeacher = MutableLiveData<Response<CreateClassroomResponse>>()
+    val createClassroomResponse: LiveData<Response<CreateClassroomResponse>> get() = _createClassroomTeacher
+
     val classroomDetailResponse = MutableLiveData<ClassroomDetailResponseTeacher>()
-    val isLoading = MutableLiveData<Boolean>()
-    val errorMessage = MutableLiveData<String>()
+
+    private val _isLoading = MutableLiveData<Boolean>()
+    val isLoading: LiveData<Boolean> get() = _isLoading
+
+    private val _errorMessage = MutableLiveData<String?>()
+    val errorMessage: LiveData<String?> get() = _errorMessage
 
     fun getClassroomTeacher() {
         viewModelScope.launch {
-            isLoading.value = true
+            _isLoading.value = true
             try {
                 val response : Response<ClassroomResponse> = repo.getClassroomTeacher()
                 if (response.isSuccessful && response.body() != null) {
@@ -33,63 +39,45 @@ class ClassroomViewModel : ViewModel() {
                     teacherClassroomResponse.value = body
                     teacherClassrooms.value = body.classrooms?.filterNotNull()
                 } else {
-                    errorMessage.value = response.message()
+                    _errorMessage.value = response.message()
                 }
             } catch (e: Exception) {
-                errorMessage.value = e.message ?:  "unknown error"
+                _errorMessage.value = e.message ?:  "unknown error"
             } finally {
-                isLoading.value = false
+                _isLoading.value = false
             }
         }
     }
 
     fun getClassroomDetailTeacher(id: Int) {
         viewModelScope.launch {
-            isLoading.value = true
+            _isLoading.value = true
             try {
                 val response: Response<ClassroomDetailResponseTeacher> = repo.getDetailClassroomTeacher(id)
                 if (response.isSuccessful && response.body() != null) {
                     classroomDetailResponse.value = response.body()
                 } else {
-                    errorMessage.value = response.message()
+                   _errorMessage.value = response.message()
                 }
             } catch (e: Exception) {
-                errorMessage.value = e.message ?: "Unknown error"
+                _errorMessage.value = e.message ?: "Unknown error"
             } finally {
-                isLoading.value = false
+                _isLoading.value = false
             }
         }
     }
 
-    fun createClassroom(
-        className: String,
-        description: String,
-        enrollKey: String,
-        userId: Int,
-        subjectId: Int
-    ) {
+    fun createClassroom(request: ClassroomRequest) {
         viewModelScope.launch {
-            isLoading.value = true
-            runCatching {
-                val request = ClassroomRequest(
-                    className = className,
-                    description = description,
-                    enrollKey = enrollKey,
-                    userId = userId,
-                    subjectId = subjectId
-                )
-                repo.createClassroom(request)
-            }.onSuccess { response ->
-                if (response.isSuccessful && response.body() != null) {
-                    createClassroomResponse.value = response.body()
-                    getClassroomTeacher()
-                } else {
-                    errorMessage.value = response.message()
-                }
-            }.onFailure { throwable ->
-                errorMessage.value = throwable.message ?: "Unknown error"
+            _isLoading.value = true
+            try {
+                val response = repo.createClassroom(request)
+                _createClassroomTeacher.value = response
+            } catch (e: Exception) {
+                _errorMessage.value = e.message
+            } finally {
+                _isLoading.value = false
             }
-            isLoading.value = false
         }
     }
 }

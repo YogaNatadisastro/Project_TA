@@ -20,21 +20,24 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.cat_apps_ta.R
 import com.example.cat_apps_ta.adapter.TeacherClassroomAdapter
 import com.example.cat_apps_ta.di.model.subject.SubjectResponseItem
+import com.example.cat_apps_ta.di.repository.MainRepository
 import com.example.cat_apps_ta.ui.guru.viewModel.ClassroomViewModel
 import com.example.cat_apps_ta.ui.guru.viewModel.SubjectViewModel
-import com.google.android.material.textfield.MaterialAutoCompleteTextView
-import com.google.android.material.textfield.TextInputEditText
+import com.example.cat_apps_ta.utils.ClassroomCreateHelper
 
 class ClassroomTeacherFragment : Fragment() {
 
-    private val viewModel: ClassroomViewModel by viewModels()
+    private val viewModel: ClassroomViewModel by viewModels {
+        ClassroomViewModelFactory(MainRepository())
+    }
+
     private lateinit var recyclerView: RecyclerView
     private lateinit var adapter: TeacherClassroomAdapter
 
     //Subject
     private val subjectViewModel: SubjectViewModel by viewModels()
     private var subjectList: List<SubjectResponseItem> = emptyList()
-    private var selectedSubject: Int? = null
+    private var userId: Int = -1
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -65,7 +68,7 @@ class ClassroomTeacherFragment : Fragment() {
                 Toast.makeText(requireContext(), "Loading subjects, please wait..", Toast.LENGTH_SHORT).show()
                 subjectViewModel.fetchSubjects()
             } else {
-                showCreateClassroomDialog()
+                openCreateClassroomDialog()
             }
         }
     }
@@ -87,51 +90,71 @@ class ClassroomTeacherFragment : Fragment() {
         })
     }
 
-    @SuppressLint("InflateParams", "ClickableViewAccessibility")
-    private fun showCreateClassroomDialog() {
-        val dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_add_classroom, null)
-        val alertDialog = AlertDialog.Builder(requireContext())
-            .setView(dialogView)
-            .create()
-
-        val etClassName = dialogView.findViewById<TextInputEditText>(R.id.courseName)
-        val etDescription = dialogView.findViewById<TextInputEditText>(R.id.descriptionCourse)
-        val etEnrollKey = dialogView.findViewById<TextInputEditText>(R.id.enrollKey)
-        val subjectDropDown = dialogView.findViewById<MaterialAutoCompleteTextView>(R.id.subjectBtn)
-        val cancelBtn = dialogView.findViewById<Button>(R.id.cancelBtn)
-        val createBtn = dialogView.findViewById<Button>(R.id.createCourseBtn)
-
-        selectedSubject = null
-
-        val subjectNames = subjectList.mapNotNull { it.subjectName }
-        val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_dropdown_item_1line, subjectNames)
-        subjectDropDown.setAdapter(adapter)
-
-        subjectDropDown.setOnItemClickListener { _, _, position, _ ->
-            selectedSubject = subjectList[position].id
-            Log.d("Dropdown", "Selected subject id: $selectedSubject")
+    private fun openCreateClassroomDialog() {
+        val subjects = subjectViewModel.subjectList.value
+        if (!subjects.isNullOrEmpty()) {
+            openClassDialog(subjects)
+        } else {
+            Toast.makeText(requireContext(), "Loading subject", Toast.LENGTH_SHORT).show()
         }
-
-        cancelBtn.setOnClickListener {
-            alertDialog.dismiss()
-        }
-
-        createBtn.setOnClickListener {
-            val name = etClassName.text.toString().trim()
-            val desc = etDescription.text.toString().trim()
-            val key = etEnrollKey.text.toString().trim()
-            val subjectId = selectedSubject
-            val userId = 1
-
-            if (name.isEmpty() || desc.isEmpty() || key.isEmpty() || subjectId == null) {
-                Toast.makeText(requireContext(), "Lengkapi semua data", Toast.LENGTH_SHORT).show()
-            } else {
-                viewModel.createClassroom(name, desc, key, userId, subjectId)
-                alertDialog.dismiss()
-            }
-        }
-
-        alertDialog.show()
     }
+
+    private fun openClassDialog(subject: List<SubjectResponseItem>) {
+        ClassroomCreateHelper.showCreateClassroom(
+            userId = userId,
+            context = requireContext(),
+            subjectName = subject
+        ) { request ->
+            viewModel.createClassroom(request)
+        }
+    }
+
+
+//    @SuppressLint("InflateParams", "ClickableViewAccessibility")
+//    private fun showCreateClassroomDialog() {
+//        val dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_add_classroom, null)
+//        val alertDialog = AlertDialog.Builder(requireContext())
+//            .setView(dialogView)
+//            .create()
+//
+//        val etClassName = dialogView.findViewById<TextInputEditText>(R.id.courseName)
+//        val etDescription = dialogView.findViewById<TextInputEditText>(R.id.descriptionCourse)
+//        val etEnrollKey = dialogView.findViewById<TextInputEditText>(R.id.enrollKey)
+//        val subjectDropDown = dialogView.findViewById<MaterialAutoCompleteTextView>(R.id.subjectBtn)
+//        val cancelBtn = dialogView.findViewById<Button>(R.id.cancelBtn)
+//        val createBtn = dialogView.findViewById<Button>(R.id.createCourseBtn)
+//
+//        selectedSubject = null
+//
+//        val subjectNames = subjectList.mapNotNull { it.subjectName }
+//        val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_dropdown_item_1line, subjectNames)
+//        subjectDropDown.setAdapter(adapter)
+//
+//        subjectDropDown.setOnItemClickListener { _, _, position, _ ->
+//            selectedSubject = subjectList[position].id
+//            Log.d("Dropdown", "Selected subject id: $selectedSubject")
+//        }
+//
+//        cancelBtn.setOnClickListener {
+//            alertDialog.dismiss()
+//        }
+//
+//        createBtn.setOnClickListener {
+//            val name = etClassName.text.toString().trim()
+//            val desc = etDescription.text.toString().trim()
+//            val key = etEnrollKey.text.toString().trim()
+//            val subjectId = selectedSubject
+//            val userId = 1
+//
+//            if (name.isEmpty() || desc.isEmpty() || key.isEmpty() || subjectId == null) {
+//                Toast.makeText(requireContext(), "Lengkapi semua data", Toast.LENGTH_SHORT).show()
+//            } else {
+//                viewModel.createClassroom(name, desc, key, userId, subjectId)
+//                alertDialog.dismiss()
+//            }
+//        }
+//
+//        alertDialog.show()
+//    }
 
 }

@@ -7,7 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
-import com.example.cat_apps_ta.di.model.teacher.classroom.ClassroomsItem
+import com.example.cat_apps_ta.di.model.classroom.teacher.ClassroomsItem
 import com.example.cat_apps_ta.R
 
 class TeacherClassroomAdapter (

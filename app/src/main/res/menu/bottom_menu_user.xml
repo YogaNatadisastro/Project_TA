@@ -12,9 +12,9 @@
         android:icon="@drawable/classroom_nav"/>
 
     <item
-        android:id="@+id/settings"
-        android:title="@string/settings"
-        android:icon="@drawable/setting"/>
+        android:id="@+id/exam_result"
+        android:title="@string/result"
+        android:icon="@drawable/exam_result"/>
 
 
     <item

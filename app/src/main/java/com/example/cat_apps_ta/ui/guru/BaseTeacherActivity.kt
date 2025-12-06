@@ -5,9 +5,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.navigation.NavController
-import androidx.navigation.findNavController
 import androidx.navigation.fragment.NavHostFragment
-import androidx.navigation.ui.NavigationUI
 import com.example.cat_apps_ta.R
 import com.example.cat_apps_ta.databinding.ActivityBaseTeacherBinding
 
@@ -32,21 +30,40 @@ class BaseTeacherActivity : AppCompatActivity() {
         navController = navHostFragment.navController
 
         binding.botNavbarTeacher.setOnItemSelectedListener { item ->
+            val currentDestination = navController.currentDestination?.id
+            val navOptionsBuilder = androidx.navigation.navOptions {
+                anim {
+                    enter = R.anim.slide_in_right
+                    exit = R.anim.slide_out_left
+                    popEnter = R.anim.slide_in_left
+                    popExit = R.anim.slide_out_right
+                }
+                launchSingleTop = true
+            }
+
             when (item.itemId) {
                 R.id.home -> {
-                    navController.navigate(R.id.homeTeacherFragment)
+                    if (currentDestination != R.id.homeTeacherFragment) {
+                        navController.navigate(R.id.homeTeacherFragment, null, navOptionsBuilder)
+                    }
                     true
                 }
                 R.id.classroom -> {
-                    navController.navigate(R.id.classroomTeacherFragment)
+                    if (currentDestination != R.id.classroomTeacherFragment) {
+                        navController.navigate(R.id.classroomTeacherFragment, null, navOptionsBuilder)
+                    }
                     true
                 }
-                R.id.settings -> {
-                    navController.navigate(R.id.settingsTeacherFragment)
+                R.id.exam_result -> {
+                    if (currentDestination != R.id.resultFragment) {
+                        navController.navigate(R.id.resultFragment, null, navOptionsBuilder)
+                    }
                     true
                 }
                 R.id.user_profile -> {
-                    navController.navigate(R.id.profileTeacherFragment)
+                    if (currentDestination != R.id.profileTeacherFragment) {
+                        navController.navigate(R.id.profileTeacherFragment, null, navOptionsBuilder)
+                    }
                     true
                 }
                 else -> false

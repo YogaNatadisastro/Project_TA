@@ -25,9 +25,16 @@ class SignUpViewModel(private val repository: MainRepository) : ViewModel() {
     ) {
         viewModelScope.launch {
             try {
-                val response = repository.registerUser(SignUpRequest(
-                    firstName, lastName, birthDate, userName, email, password, role.toString()
-                ))
+                val request = SignUpRequest(
+                    firstName = firstName,
+                    lastName = lastName,
+                    birthDate = birthDate,
+                    username = userName,
+                    email = email,
+                    password = password,
+                    roleId = role
+                )
+                val response = repository.registerUser(request)
                 _signUpResult.value = Result.success(response)
             } catch (e: Exception) {
                 _signUpResult.value = Result.failure(e)

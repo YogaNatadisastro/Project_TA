@@ -1,7 +1,6 @@
 package com.example.cat_apps_ta.di.api.apiCAT
 
 import com.example.cat_apps_ta.di.model.module.ModuleListResponse
-import com.example.cat_apps_ta.di.model.module.ModuleResourceResponse
 import com.example.cat_apps_ta.di.model.upload.UploadResourceResponse
 import okhttp3.MultipartBody
 import okhttp3.RequestBody

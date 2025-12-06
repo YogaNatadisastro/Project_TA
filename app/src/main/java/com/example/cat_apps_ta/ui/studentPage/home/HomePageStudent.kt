@@ -38,15 +38,19 @@ class HomePageStudent : Fragment() {
         adapter = ClassroomStudentAdapter(emptyList()) { selectedClassroom ->
             val userId = selectedClassroom.userId ?: return@ClassroomStudentAdapter
             val classroomId = selectedClassroom.classroom?.id ?: return@ClassroomStudentAdapter
+            val classroomName = selectedClassroom.classroom.className ?: return@ClassroomStudentAdapter
+            val classroomDesc = selectedClassroom.classroom.description ?: return@ClassroomStudentAdapter
 
             val fragment = ClassroomStudentDetailFragment()
             val bundle = Bundle().apply {
                 putInt("user_id", userId)
                 putInt("classroom_id", classroomId)
+                putString("class_name", classroomName)
+                putString("description", classroomDesc)
             }
             fragment.arguments = bundle
 
-            parentFragmentManager.beginTransaction()
+            requireActivity().supportFragmentManager.beginTransaction()
                 .replace(R.id.fragment_container, fragment)
                 .addToBackStack(null)
                 .commit()

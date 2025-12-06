@@ -3,6 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:background="@color/white"
     tools:context=".ui.guru.generateQuestion.GenerateQuestionFragment">
 
@@ -15,59 +16,68 @@
             android:layout_height="match_parent"
             android:orientation="vertical">
 
-            <RelativeLayout
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:orientation="vertical"
                 tools:ignore="UselessParent">
 
-                <ImageButton
-                    android:id="@+id/backMenuBtn"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:contentDescription="@string/todo"
-                    android:src="@drawable/back_btn"
-                    android:backgroundTint="@color/white"/>
+                <com.google.android.material.appbar.MaterialToolbar
+                    android:id="@+id/toolbar"
+                    android:layout_width="match_parent"
+                    android:layout_height="?attr/actionBarSize">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:layout_toStartOf="@+id/createQuestionBtn"
-                    android:layout_toEndOf="@+id/backMenuBtn"
-                    android:fontFamily="@font/poppins_font"
-                    android:gravity="center"
-                    android:text="@string/generate_question"
-                    android:textSize="24sp"
-                    android:textStyle="bold"
-                    tools:ignore="RelativeOverlap" />
+                    <ImageButton
+                        android:id="@+id/back_menu_btn"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:src="@drawable/back_btn"
+                        android:contentDescription="@string/todo" />
 
-                <ImageButton
-                    android:id="@+id/createQuestionBtn"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_alignParentEnd="true"
-                    android:contentDescription="@string/todo"
-                    android:src="@drawable/add_btn"
-                    android:backgroundTint="@color/white"/>
+                    <TextView
+                        android:id="@+id/tittle_page"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:fontFamily="@font/poppins_font"
+                        android:text="@string/question"
+                        android:textColor="@android:color/black"
+                        android:textSize="24sp"
+                        android:textStyle="bold" />
 
-            </RelativeLayout>
+                    <ImageButton
+                        android:id="@+id/generateQuestionBtn"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_gravity="end|center_vertical"
+                        android:layout_marginEnd="16dp"
+                        android:src="@drawable/add_btn"
+                        android:background="@color/white"
+                        android:contentDescription="@string/todo" />
+
+                </com.google.android.material.appbar.MaterialToolbar>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/control_panel_card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:backgroundTint="@color/white"
+                    android:layout_marginHorizontal="16dp"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="4dp"/>
+
+            </LinearLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
+                android:layout_marginTop="10dp"
                 android:layout_marginHorizontal="15dp"
                 android:orientation="vertical">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/poppins_font"
-                    android:text="@string/all_question"
-                    android:textStyle="bold"/>
-
                 <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/recyclerViewModule"
+                    android:id="@+id/recyclerViewQuestions"
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
                     android:layout_weight="@integer/material_motion_duration_long_1"
@@ -80,5 +90,14 @@
         </LinearLayout>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <ProgressBar
+        android:id="@+id/progressBarLoading"
+        style="?android:attr/progressBarStyleLarge"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:layout_gravity="center"
+        android:visibility="gone"
+        android:indeterminate="true"/>
 
 </FrameLayout>

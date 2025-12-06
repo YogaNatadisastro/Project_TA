@@ -1,22 +1,20 @@
 package com.example.cat_apps_ta.adapter
 
 import android.annotation.SuppressLint
-import android.content.Intent
-import android.net.Uri
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.example.cat_apps_ta.databinding.ItemModulListBinding
-import com.example.cat_apps_ta.di.model.module.ModuleResourceResponse
-import com.example.cat_apps_ta.di.model.module.ResourcesItem
-import androidx.core.net.toUri
+import com.example.cat_apps_ta.di.model.module.ModulesItem
+import com.example.cat_apps_ta.databinding.ItemModulSiswaListBinding
 
-class ModuleResourceAdapter : RecyclerView.Adapter<ModuleResourceAdapter.ViewHolder>() {
+class ModuleResourceAdapter (
+    private val onDownloadClicked: (ModulesItem) -> Unit
+) : RecyclerView.Adapter<ModuleResourceAdapter.ViewHolder>() {
 
-    private var resourceList = listOf<ResourcesItem>()
+    private var resourceList = listOf<ModulesItem>()
 
     @SuppressLint("NotifyDataSetChanged")
-    fun submitList(newList: List<ResourcesItem>) {
+    fun submitList(newList: List<ModulesItem>) {
         resourceList = newList
         notifyDataSetChanged()
     }
@@ -25,7 +23,7 @@ class ModuleResourceAdapter : RecyclerView.Adapter<ModuleResourceAdapter.ViewHol
         parent: ViewGroup,
         viewType: Int
     ): ViewHolder {
-        val binding = ItemModulListBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        val binding = ItemModulSiswaListBinding.inflate(LayoutInflater.from(parent.context), parent, false)
         return ViewHolder(binding)
     }
 
@@ -38,24 +36,12 @@ class ModuleResourceAdapter : RecyclerView.Adapter<ModuleResourceAdapter.ViewHol
 
     override fun getItemCount(): Int = resourceList.size
 
-    inner class ViewHolder(val bind: ItemModulListBinding) : RecyclerView.ViewHolder(bind.root) {
-        @SuppressLint("QueryPermissionsNeeded")
-        fun binding(item: ResourcesItem) {
-            bind.moduleName.text = item.resourceName
-            bind.seeFileModule.setOnClickListener {
-                val context = bind.root.context
-                item.resourcePath?.let { path ->
-                    val intent = Intent(Intent.ACTION_VIEW).apply {
-                        data = path.toUri()
-                    }
-                    if (intent.resolveActivity(context.packageManager) != null) {
-                        context.startActivity(intent)
-                    }
-                }
+    inner class ViewHolder(val bind: ItemModulSiswaListBinding) : RecyclerView.ViewHolder(bind.root) {
+        fun binding(item: ModulesItem) {
+            bind.tittleSubject.text = item.moduleName ?: "Unknown Resource"
+            bind.downloadPDF.setOnClickListener {
+                onDownloadClicked(item)
             }
         }
     }
-
-
-
 }

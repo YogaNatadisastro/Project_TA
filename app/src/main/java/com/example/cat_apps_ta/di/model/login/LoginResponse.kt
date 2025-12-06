@@ -10,6 +10,9 @@ data class LoginResponse(
 	@field:SerializedName("refresh_token")
 	val refreshToken: String,
 
+	@field:SerializedName("expires_at")
+	val expiresAt: String,
+
 	@field:SerializedName("message")
 	val message: String,
 
@@ -20,10 +23,10 @@ data class LoginResponse(
 data class User(
 
 	@field:SerializedName("role_id")
-	val roleId: Int? = null,
+	val roleId: Int,
 
 	@field:SerializedName("id")
-	val id: Int? = null,
+	val id: Int,
 
 	@field:SerializedName("email")
 	val email: String? = null,

@@ -1,8 +1,10 @@
 package com.example.cat_apps_ta.ui.guru.uploadModule
 
+import android.database.Cursor
 import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
+import android.util.Log
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
@@ -10,12 +12,13 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.cat_apps_ta.adapter.ModuleResourceAdapter
 import com.example.cat_apps_ta.databinding.FragmentUploadModuleBinding
-import com.example.cat_apps_ta.di.api.apiCAT.ApiClientCAT
-import com.example.cat_apps_ta.ui.guru.viewModel.UploadModuleViewModel
-import com.example.cat_apps_ta.ui.guru.viewModel.UploadModuleViewModelFactory
+import com.example.cat_apps_ta.di.repository.MainRepository
+import com.example.cat_apps_ta.ui.module.UploadModuleViewModel
+import com.example.cat_apps_ta.ui.module.UploadModuleViewModelFactory
 
 class UploadModuleFragment : Fragment() {
 
@@ -23,17 +26,16 @@ class UploadModuleFragment : Fragment() {
     private val bind get() = _bind!!
 
     private val viewModel: UploadModuleViewModel by viewModels {
-        UploadModuleViewModelFactory(ApiClientCAT.retrofitServiceCAT)
+        UploadModuleViewModelFactory(MainRepository())
     }
 
-    private var selectedFileUri: Uri? = null
+    private val args: UploadModuleFragmentArgs by navArgs()
     private lateinit var adapter: ModuleResourceAdapter
 
-    private val filePicker = registerForActivityResult (ActivityResultContracts.GetContent()) { uri ->
+    private var filePicker = registerForActivityResult (ActivityResultContracts.GetContent()) { uri ->
         uri?.let {
-            selectedFileUri = it
-            val name = getFileNameFromUri(it)
-            bind.uploadModuleFile.setText(name)
+            viewModel.setFileUri(it)
+            bind.uploadModuleFile.setText(getFileNameFromUri(it))
         }
     }
 
@@ -49,44 +51,18 @@ class UploadModuleFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        adapter = ModuleResourceAdapter()
-        bind.recyclerViewModule.layoutManager = LinearLayoutManager(requireContext())
-        bind.recyclerViewModule.adapter = adapter
-
-        viewModel.resourceList.observe(viewLifecycleOwner) { list ->
-            adapter.submitList(list)
-        }
-
-        viewModel.error.observe(viewLifecycleOwner) {
-            Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
-        }
-
+        viewModel.setClassroomId(args.id)
+        setupRecycler()
+        setupObservers()
         viewModel.getModuleResource()
+        swipeRefresh()
 
         bind.uploadModuleFile.setOnClickListener {
             filePicker.launch("application/pdf")
         }
 
         bind.uploadModuleBtn.setOnClickListener {
-            val resourceName = bind.resourceName.text.toString().trim()
-            val fileUri = selectedFileUri
-
-            if (resourceName.isBlank() || fileUri == null) {
-                Toast.makeText(requireContext(), "Lengkapi nama dan file", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-            viewModel.uploadResource(resourceName, fileUri, requireContext())
-        }
-
-        viewModel.uploadResult.observe(viewLifecycleOwner) { result ->
-            result.onSuccess {
-                Toast.makeText(requireContext(), "Upload berhasil", Toast.LENGTH_SHORT).show()
-                bind.uploadModuleFile.setText("")
-                bind.resourceName.setText("")
-                selectedFileUri = null
-            }.onFailure {
-                Toast.makeText(requireContext(), "Upload gagal", Toast.LENGTH_SHORT).show()
-            }
+            onClickUpload()
         }
 
         bind.backMenuBtn.setOnClickListener {
@@ -95,13 +71,96 @@ class UploadModuleFragment : Fragment() {
 
     }
 
+    private fun swipeRefresh() {
+        bind.swipeRefresh.setOnRefreshListener {
+            viewModel.getModuleResource(force = true)
+        }
+
+        viewModel.error.observe(viewLifecycleOwner) { err ->
+            err?.let {
+                Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
+                bind.swipeRefresh.isRefreshing = false
+            }
+        }
+
+        viewModel.isFetching.observe(viewLifecycleOwner) { fetching ->
+            bind.swipeRefresh.isRefreshing = fetching
+        }
+    }
+
+    private fun setupRecycler() {
+        adapter = ModuleResourceAdapter { item ->
+            item.resourceName?.let { name ->
+                viewModel.downloadResource(name, requireContext())
+            }
+        }
+        bind.recyclerViewModule.layoutManager = LinearLayoutManager(requireContext())
+        bind.recyclerViewModule.adapter = adapter
+    }
+
+    private fun onClickUpload() {
+        val resourceName = bind.resourceName.text.toString().trim()
+        val moduleName = bind.moduleNameInput.text.toString().trim()
+
+        when {
+            resourceName.isBlank() -> {
+                Toast.makeText(requireContext(), "Silahkan isi nama module",
+                    Toast.LENGTH_SHORT).show()
+            }
+            viewModel.fileUri.value == null -> {
+                Toast.makeText(requireContext(), "Pilih file", Toast.LENGTH_SHORT).show()
+            }
+            else -> {
+                hideKeyboard()
+                viewModel.uploadResource(
+                    requireContext(),
+                    resourceName,
+                    moduleName)
+            }
+        }
+    }
+
+    private fun setupObservers() {
+        viewModel.isLoading.observe(viewLifecycleOwner) { loading ->
+            bind.progressBarLoading.visibility = if (loading) View.VISIBLE else View.GONE
+            bind.uploadModuleBtn.isEnabled = !loading
+        }
+
+        viewModel.resourceList.observe(viewLifecycleOwner) { list ->
+            Log.d("UploadModuleFrag", "resourceList observer got size=${list?.size ?: 0}")
+            adapter.submitList(list?.map { it.copy() } ?: emptyList())
+        }
+
+        viewModel.uploadResult.observe(viewLifecycleOwner) { result ->
+            result.onSuccess { moduleResponse ->
+                Toast.makeText(requireContext(), "Upload berhasil (jobId=${moduleResponse.jobId})",
+                    Toast.LENGTH_SHORT).show()
+                bind.resourceName.setText("")
+                bind.uploadModuleFile.setText("")
+                viewModel.setFileUri(null)
+            }.onFailure { error ->
+                Toast.makeText(requireContext(), "Upload gagal: ${error.message}", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        viewModel.error.observe(viewLifecycleOwner) { error ->
+            error?.let {
+                Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
     private fun getFileNameFromUri(uri: Uri): String {
-        val cursor = requireContext().contentResolver.query(uri, null, null, null, null)
-        val nameIndex = cursor?.getColumnIndex(OpenableColumns.DISPLAY_NAME) ?: -1
-        cursor?.moveToFirst()
-        val name = if (nameIndex >= 0) cursor?.getString(nameIndex) else "filename"
-        cursor?.close()
-        return name ?: "filename"
+        return requireContext().contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+            val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+            if (nameIndex >= 0 && cursor.moveToFirst()) cursor.getString(nameIndex) else "filename"
+        } ?: "filename"
+    }
+
+    private fun hideKeyboard() {
+        val imm = requireContext().getSystemService(android.content.Context.INPUT_METHOD_SERVICE)
+                as android.view.inputmethod.InputMethodManager
+        requireActivity().currentFocus?.let { imm.hideSoftInputFromWindow(it.windowToken, 0) }
     }
 
     override fun onDestroyView() {

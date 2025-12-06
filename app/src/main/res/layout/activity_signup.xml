@@ -96,11 +96,14 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/poppins_font"
-                    android:hint="@string/dd_mm_yy"
+                    android:hint="@string/tanggal_lahir"
+                    android:focusable="false"
+                    android:clickable="true"
+                    android:importantForAutofill="no"
                     android:textSize="14sp"
                     android:textStyle="bold"
                     android:includeFontPadding="false"
-                    android:inputType="date" />
+                    android:inputType="none" />
 
             </com.google.android.material.textfield.TextInputLayout>
 

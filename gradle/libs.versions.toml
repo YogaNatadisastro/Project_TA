@@ -1,5 +1,6 @@
 [versions]
-agp = "8.9.2"
+agp = "8.13.1"
+comGoogleAndroidMaterialMaterial = "1.13.0"
 converterGson = "2.9.0"
 googleMaterial = "1.10.0"
 googleMaterialVersion = "1.11.0"
@@ -23,6 +24,8 @@ navigationUiKtxVersion = "2.5.3"
 okhttp = "4.12.0"
 navigationFragmentKtx = "2.9.0"
 navigationUiKtx = "2.9.0"
+securityCrypto = "1.1.0"
+swiperefreshlayout = "1.1.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -32,6 +35,8 @@ androidx-navigation-fragment-ktx-v253 = { module = "androidx.navigation:navigati
 androidx-navigation-safe-args-gradle-plugin = { module = "androidx.navigation:navigation-safe-args-gradle-plugin", version.ref = "navigationSafeArgsGradlePlugin" }
 androidx-navigation-ui-ktx = { module = "androidx.navigation:navigation-ui-ktx" }
 androidx-navigation-ui-ktx-v253 = { module = "androidx.navigation:navigation-ui-ktx", version.ref = "navigationUiKtxVersion" }
+androidx-security-crypto = { module = "androidx.security:security-crypto", version.ref = "securityCrypto" }
+androidx-swiperefreshlayout = { module = "androidx.swiperefreshlayout:swiperefreshlayout", version.ref = "swiperefreshlayout" }
 converter-gson = { module = "com.squareup.retrofit2:converter-gson", version.ref = "converterGson" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
@@ -45,6 +50,7 @@ androidx-activity = { group = "androidx.activity", name = "activity", version.re
 androidx-constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }
 material-v1100 = { module = "com.google.android.material:material", version.ref = "googleMaterial" }
 material-v1110 = { module = "com.google.android.material:material", version.ref = "googleMaterialVersion" }
+material-v1130 = { module = "com.google.android.material:material", version.ref = "comGoogleAndroidMaterialMaterial" }
 material-v190 = { module = "com.google.android.material:material", version.ref = "materialVersion" }
 okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
 okhttp3-logging-interceptor = { module = "com.squareup.okhttp3:logging-interceptor", version.ref = "loggingInterceptor" }

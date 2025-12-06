@@ -1,6 +1,5 @@
 package com.example.cat_apps_ta.ui.guru.classroomDetail
 
-import android.app.AlertDialog
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
@@ -8,21 +7,22 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.ImageButton
-import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
-import androidx.recyclerview.widget.RecyclerView
 import com.example.cat_apps_ta.R
-import com.example.cat_apps_ta.adapter.TeacherClassroomAdapter
+import com.example.cat_apps_ta.di.repository.MainRepository
+import com.example.cat_apps_ta.ui.guru.classroomTeacher.ClassroomViewModelFactory
 import com.example.cat_apps_ta.ui.guru.viewModel.ClassroomViewModel
-import com.google.android.material.textfield.TextInputEditText
 
 class ClassroomTeacherDetailFragment : Fragment() {
 
-    private val viewModel: ClassroomViewModel by viewModels()
+    private val viewModel: ClassroomViewModel by viewModels {
+        ClassroomViewModelFactory(MainRepository())
+    }
+
     private val args: ClassroomTeacherDetailFragmentArgs by navArgs()
 
     private lateinit var backBtn: ImageButton
@@ -64,12 +64,6 @@ class ClassroomTeacherDetailFragment : Fragment() {
             }
         }
 
-        viewModel.isLoading.observe(viewLifecycleOwner) { loading ->
-            if (loading) {
-                // Empty code
-            }
-        }
-
         viewModel.errorMessage.observe(viewLifecycleOwner) { error ->
             if(!error.isNullOrEmpty()) {
                 Toast.makeText(requireContext(), error, Toast.LENGTH_SHORT).show()
@@ -79,6 +73,25 @@ class ClassroomTeacherDetailFragment : Fragment() {
         backBtn.setOnClickListener {
             findNavController().navigateUp()
         }
+
+        addModuleBtn.setOnClickListener {
+            val action = ClassroomTeacherDetailFragmentDirections
+                .actionClassroomTeacherDetailFragmentToUploadModuleFragment(classroomId)
+            findNavController().navigate(action)
+        }
+
+        createExamBtn.setOnClickListener {
+            val action = ClassroomTeacherDetailFragmentDirections
+                .actionClassroomTeacherDetailFragmentToExamTeacherFragment(classroomId)
+            findNavController().navigate(action)
+        }
+
+        createQuestionBtn.setOnClickListener {
+            val action = ClassroomTeacherDetailFragmentDirections
+                .actionClassroomTeacherDetailFragmentToGenerateQuestionFragment(classroomId)
+            findNavController().navigate(action)
+        }
+
     }
 
 }
