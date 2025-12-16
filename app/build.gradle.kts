@@ -57,7 +57,7 @@ dependencies {
     implementation (libs.navigation.ui.ktx)
 
     // Material
-    implementation (libs.material.v1110)
+    implementation(libs.material.v1110)
     implementation(libs.material.v1130)
 
     //Swipe

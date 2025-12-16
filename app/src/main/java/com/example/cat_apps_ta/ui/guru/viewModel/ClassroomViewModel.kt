@@ -73,6 +73,10 @@ class ClassroomViewModel(private val repo: MainRepository) : ViewModel() {
             try {
                 val response = repo.createClassroom(request)
                 _createClassroomTeacher.value = response
+
+                if (response.isSuccessful) {
+                    getClassroomTeacher()
+                }
             } catch (e: Exception) {
                 _errorMessage.value = e.message
             } finally {

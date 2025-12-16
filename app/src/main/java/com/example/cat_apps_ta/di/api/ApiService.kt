@@ -1,6 +1,5 @@
 package com.example.cat_apps_ta.di.api
 
-import com.example.cat_apps_ta.di.model.classroom.Classroom
 import com.example.cat_apps_ta.di.model.login.LoginRequest
 import com.example.cat_apps_ta.di.model.login.LoginResponse
 import com.example.cat_apps_ta.di.model.module.ModuleListResponse
